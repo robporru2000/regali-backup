@@ -1,0 +1,1145 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="ruota-icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0f766e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Ruota Vita" />
+<link rel="apple-touch-icon" href="ruota-icon-180.png" />
+<title>Ruota della Vita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef2f5;
+    --ink:#16212d; --muted:#5c6b7a; --line:#dde4ea;
+    --track:#e7ebef; --accent:#0f766e; --accent-ink:#ffffff;
+    --ok:#15803d; --err:#b91c1c; --shadow:0 10px 30px rgba(22,33,45,.08);
+    --bar-bg:rgba(255,255,255,.92);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f141b; --surface:#18212c; --surface2:#1f2a37;
+      --ink:#edf3f8; --muted:#9fb0c0; --line:#2a3644;
+      --track:#26313f; --accent:#2dd4bf; --accent-ink:#06231f;
+      --ok:#4ade80; --err:#f87171; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --bar-bg:rgba(24,33,44,.94);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
+    padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 12px 8px}
+  header.intro{max-width:760px;margin:2px auto 10px;text-align:center}
+  h1{font-size:clamp(27px,7.5vw,42px);line-height:1.08;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+  .intro p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
+  .intro strong{color:var(--ink)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .wheel-card{padding:10px 6px 14px}
+  .wheel-box{max-width:100%;margin:0 auto}
+  svg.wheel{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  svg.wheel .cell{cursor:pointer}
+  svg.wheel .cell:hover{opacity:.82}
+  svg.wheel .lbl{font-size:13px;font-weight:700;fill:var(--muted)}
+  svg.wheel .lvl{font-size:8.5px;font-weight:700;pointer-events:none}
+  svg.wheel .center-media{font-size:36px;font-weight:800;fill:var(--ink)}
+  svg.wheel .center-cap{font-size:10px;font-weight:800;letter-spacing:.18em;fill:var(--muted)}
+  svg.wheel .center-vs{font-size:11.5px;font-weight:700;fill:var(--muted)}
+  .hint{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 8px 0;line-height:1.45}
+  .insights{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--line);
+    border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+  .chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .chip span{color:var(--muted);font-weight:600}
+  .compare-banner{display:none;margin-top:12px;background:var(--surface2);border:1px dashed var(--muted);
+    border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.45;align-items:center;gap:10px;flex-wrap:wrap}
+  .compare-banner.on{display:flex}
+  .compare-banner p{margin:0;flex:1;min-width:200px}
+  .areas-card{padding:4px 10px}
+  .row{padding:10px 6px;border-bottom:1px solid var(--line);border-radius:14px;border:1px solid transparent;border-bottom-color:var(--line)}
+  .row:last-child{border-bottom-color:transparent}
+  .row.selected{border-color:var(--c);background:color-mix(in srgb,var(--c) 7%,var(--surface))}
+  .row-top{display:flex;align-items:center;gap:9px;min-width:0}
+  .row .dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+  .name-input{flex:1;min-width:0;border:none;background:transparent;font-weight:700;font-size:16px;
+    padding:6px 2px;border-bottom:1px dashed transparent;min-height:40px}
+  .name-input:hover{border-bottom-color:var(--line)}
+  .name-input:focus{outline:none;border-bottom:2px solid var(--c)}
+  .score-badge{flex:none;min-width:42px;height:36px;padding:0 8px;border-radius:11px;background:var(--c);
+    color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+  .delta{flex:none;font-size:12.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--surface2);color:var(--muted);display:none}
+  .delta.on{display:inline-block}
+  .delta.up{color:var(--ok)} .delta.down{color:var(--err)}
+  .row-controls{display:flex;align-items:center;gap:10px;margin-top:2px}
+  .step{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);font-size:22px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+  .step:active{background:var(--surface2)}
+  input[type=range]{flex:1;min-width:0;height:48px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;accent-color:var(--c)}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--c) 38%,var(--track))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--surface);border:3px solid var(--c);margin-top:-11px;box-shadow:0 2px 8px rgba(22,33,45,.25)}
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:color-mix(in srgb,var(--c) 38%,var(--track))}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--surface);border:3px solid var(--c);box-shadow:0 2px 8px rgba(22,33,45,.25)}
+  .save-card{padding:16px;margin-top:14px}
+  .save-card h2,.history h2{font-size:20px;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+  .save-card .sub,.history .sub{color:var(--muted);font-size:14px;margin:0 0 14px;line-height:1.5}
+  .fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  label.field{display:block;font-size:13.5px;font-weight:700;color:var(--muted)}
+  label.field input,label.field textarea{display:block;width:100%;margin-top:6px;background:var(--surface2);
+    border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;font-weight:600;color:var(--ink);min-height:52px}
+  label.field textarea{resize:vertical;font-weight:500;line-height:1.45}
+  .save-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .btn{border-radius:14px;border:1px solid var(--line);background:var(--surface);padding:12px 16px;
+    font-weight:800;font-size:15.5px;min-height:52px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);flex:1;min-width:180px}
+  .btn.danger{color:var(--err)}
+  .btn.confirming{background:var(--err);border-color:var(--err);color:#fff}
+  .status-line{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+  .history{margin-top:26px}
+  .history-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .entry{display:flex;gap:12px;padding:12px;align-items:flex-start}
+  .entry .thumb{flex:none;width:64px;height:64px}
+  .entry .thumb svg{display:block;width:100%;height:100%}
+  .entry-body{flex:1;min-width:0}
+  .entry-body h3{margin:0;font-size:16.5px;font-weight:800;overflow-wrap:anywhere}
+  .entry-meta{color:var(--muted);font-size:13.5px;margin:3px 0 0}
+  .entry-meta b{color:var(--ink)}
+  .entry-note{color:var(--muted);font-size:14px;line-height:1.45;margin:7px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+  .entry-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .entry-actions .btn{min-height:46px;padding:8px 12px;font-size:14px;border-radius:12px;flex:1}
+  .entry-actions .btn.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .empty{padding:26px 18px;text-align:center;color:var(--muted);line-height:1.55;font-size:15px}
+  .empty b{color:var(--ink)}
+  footer{max-width:760px;margin:26px auto 0;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.55;padding:0 8px}
+  .savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar-bg);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .savebar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .savebar .media-box{flex:1;min-width:0}
+  .savebar .media-box .m{font-size:19px;font-weight:800;line-height:1.15}
+  .savebar .media-box .s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .savebar .btn.primary{flex:none;min-width:138px;min-height:52px;font-size:16px}
+  .toast{position:fixed;left:50%;transform:translate(-50%,16px);z-index:40;max-width:calc(100vw - 32px);
+    bottom:calc(88px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--ok);color:#fff;font-weight:700;font-size:15px;line-height:1.4;text-align:center;
+    padding:13px 18px;border-radius:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.error{background:var(--err)}
+  svg.wheel .radial-lbl{font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--surface);
+    stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+  .editor{background:var(--surface2);border:1px solid var(--line);border-radius:16px;
+    padding:8px 10px 4px;margin:12px 4px 0}
+  .editor-top{display:flex;align-items:center;gap:6px;min-width:0}
+  .nav-btn{flex:none;width:40px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:var(--surface);font-size:24px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center}
+  .editor .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .editor-name{flex:1;min-width:0;font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .comment-label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin:2px 2px 0}
+  .comment-input{display:block;width:100%;margin-top:6px;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;
+    font-weight:500;line-height:1.45;color:var(--ink);resize:vertical;min-height:52px}
+  .comment-input:focus{outline:none;border-color:var(--c,var(--accent));
+    box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--accent)) 35%,transparent)}
+  .editor .comment-input{margin-bottom:10px}
+  .compare-comment{display:none;margin:0 2px 10px;font-size:13.5px;line-height:1.45;color:var(--muted);
+    overflow-wrap:anywhere;white-space:pre-wrap}
+  .compare-comment.on{display:block}
+  .compare-comment b{color:var(--ink)}
+  .row-comment{padding:0 2px 8px}
+  .row-comment .comment-input{background:var(--surface2);margin-top:0}
+  .add-comment{display:block;margin:0 2px 8px;padding:6px 4px;min-height:40px;border:none;background:none;
+    color:var(--muted);font-size:13.5px;font-weight:700;text-align:left}
+  .add-comment:active{color:var(--ink)}
+  .add-comment[hidden],.row-comment[hidden]{display:none}
+  .entry-comments{list-style:none;margin:9px 0 0;padding:9px 0 0;border-top:1px solid var(--line);
+    display:grid;gap:7px}
+  .entry-comments li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.45;min-width:0}
+  .entry-comments .dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:4px}
+  .entry-comments .ec-body{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--muted)}
+  .entry-comments .ec-body b{color:var(--ink)}
+  @media (max-width:699px){
+    svg.wheel .lvl{display:none}
+    .insights .chip{flex:1 1 100%;justify-content:center}
+    .save-actions .btn{flex:1 1 40%}
+    .save-actions .btn.primary{flex:1 1 100%}
+    .compare-banner .btn{flex:1 1 100%}
+  }
+  @media (min-width:700px){
+    .wheel-box{max-width:560px}
+    .wheel-card{padding:14px 12px 16px}
+    svg.wheel .radial-lbl{display:none}
+  }
+  @media (min-width:640px){
+    .fields{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+    .fields .wide{grid-column:1/-1}
+    .history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (min-width:1024px){
+    .wrap{padding:28px 24px 8px}
+    .layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+    .wheel-card{position:sticky;top:18px}
+    .history-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  .info-btn{flex:none;width:40px;height:40px;min-height:40px;border-radius:50%;border:1.5px solid var(--c,var(--accent));
+    background:var(--surface);color:var(--c,var(--accent));font-size:19px;font-weight:800;font-style:italic;
+    font-family:Georgia,serif;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .info-btn[aria-expanded="true"]{background:var(--c,var(--accent));color:#fff}
+  .info-panel{display:none;margin:8px 2px 10px;background:var(--surface);border:1px solid var(--line);
+    border-left:4px solid var(--c,var(--accent));border-radius:12px;padding:11px 13px}
+  .info-panel.on{display:block}
+  .info-panel h3{margin:0 0 5px;font-size:14.5px;font-weight:800}
+  .info-panel p{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+  .howto-btn{display:block;margin:8px auto 0;padding:6px 10px;min-height:40px;border:none;background:none;
+    color:var(--accent);font-size:13.5px;font-weight:800}
+  .howto-panel{--c:var(--accent);margin:4px 4px 0;text-align:left}
+  .row .info-btn{width:34px;height:34px;min-height:34px;font-size:16px}
+  .row-info-panel{margin:6px 2px 4px}
+  .wheel-card{display:flex;flex-direction:column}
+  .wheel-card .wheel-box{order:1}.wheel-card .hint{order:2}.wheel-card .editor{order:3}
+  .wheel-card #howtoBtn{order:4}.wheel-card #howtoPanel{order:5}
+  .wheel-card #installBtn{order:6}.wheel-card #installPanel{order:7}
+  .wheel-card .insights{order:8}.wheel-card .compare-banner{order:9}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="intro">
+    <h1>La ruota della vita</h1>
+    <p>Valuta le <strong>15 aree</strong> da <strong>1</strong> (da migliorare) a <strong>10</strong> (al massimo),
+       salva la tua ruota e seguila nel tempo. Ognuno ha la propria: resta privata e sincronizzata sul tuo account, da qualsiasi dispositivo.</p>
+  </header>
+
+  <div class="layout">
+    <section class="card wheel-card" aria-label="Ruota della vita">
+      <div class="wheel-box">
+        <svg class="wheel" id="wheel" viewBox="92 92 376 376" role="img"
+             aria-label="Ruota con 15 aree colorate; i punteggi si modificano toccando gli spicchi o con gli slider sotto"></svg>
+      </div>
+      <p class="hint">Tocca uno spicchio per impostare il punteggio e scrivere un commento per ogni area,
+         oppure usa il controllo qui sotto. Puoi rinominare le aree nella lista.</p>
+      <button class="howto-btn" id="howtoBtn" type="button" aria-expanded="false" aria-controls="howtoPanel">ⓘ Come compilarla</button>
+      <div class="info-panel howto-panel" id="howtoPanel" role="region" aria-label="Come compilarla">
+        <h3>Come compilarla</h3>
+        <p>Non pensarci troppo: non esiste giusto o sbagliato. Liberati dagli standard sociali e dai confronti:
+           non è una questione di quantità, ma di soddisfazione personale. Dai a ogni area un voto da 1 a 10
+           in base a quanto ti senti soddisfatto oggi. Tocca la <b>ⓘ</b> accanto al nome di un'area per vedere
+           i fattori da considerare.</p>
+      </div>
+      <button class="howto-btn" id="installBtn" type="button" aria-expanded="false" aria-controls="installPanel">⬇ Installa l'app sul dispositivo</button>
+      <div class="info-panel howto-panel" id="installPanel" role="region" aria-label="Installa l'app">
+        <h3>Installa l'app</h3>
+        <p id="installText">Su Android e PC (Chrome/Edge): tocca questo pulsante o l'icona di installazione nella barra degli indirizzi. Su iPhone/iPad (Safari): tocca Condividi e poi "Aggiungi alla schermata Home". L'app si aprirà a schermo intero con la sua icona; account e sincronizzazione restano gli stessi.</p>
+      </div>
+      <div class="editor" id="editor">
+        <div class="editor-top">
+          <button class="nav-btn" id="edPrev" type="button" aria-label="Area precedente">‹</button>
+          <span class="dot" id="edDot"></span>
+          <span class="editor-name" id="edName"></span>
+          <button class="info-btn" id="edInfoBtn" type="button" aria-label="Fattori da considerare per quest'area"
+                  aria-expanded="false" aria-controls="edInfoPanel">i</button>
+          <span class="delta" id="edDelta"></span>
+          <span class="score-badge" id="edScore"></span>
+          <button class="nav-btn" id="edNext" type="button" aria-label="Area successiva">›</button>
+        </div>
+        <div class="info-panel" id="edInfoPanel" role="region" aria-label="Fattori da considerare">
+          <h3 id="edInfoTitle"></h3>
+          <p id="edInfoText"></p>
+        </div>
+        <div class="row-controls">
+          <button class="step" id="edMinus" type="button" aria-label="Diminuisci punteggio">−</button>
+          <input type="range" id="edSlider" min="1" max="10" step="1" aria-label="Punteggio area selezionata">
+          <button class="step" id="edPlus" type="button" aria-label="Aumenta punteggio">+</button>
+        </div>
+        <label class="comment-label" id="edCommentLabel" for="edComment">Commento</label>
+        <textarea class="comment-input" id="edComment" rows="2" maxlength="500"
+          placeholder="Perché questo voto? Cosa vuoi migliorare?"></textarea>
+        <p class="compare-comment" id="edCompareComment"></p>
+      </div>
+      <div class="insights" id="insights"></div>
+      <div class="compare-banner" id="compareBanner">
+        <p id="compareText"></p>
+        <button class="btn" id="closeCompare" type="button">Chiudi confronto</button>
+      </div>
+    </section>
+
+    <div>
+      <section class="card areas-card" id="areas" aria-label="Punteggi delle aree"></section>
+
+      <section class="card save-card" aria-label="Salva la ruota">
+        <h2>Salva questa ruota</h2>
+        <p class="sub">Dalle un titolo e una nota: la ritrovi nello storico del tuo account,
+           da qualsiasi dispositivo. Le tue valutazioni restano private.</p>
+        <div class="fields">
+          <label class="field">Titolo
+            <input id="fTitle" type="text" maxlength="60" placeholder="Es. Inizio corso, Gennaio, Dopo 3 mesi…">
+          </label>
+          <label class="field">Data
+            <input id="fDate" type="date">
+          </label>
+          <label class="field wide">Nota (facoltativa)
+            <textarea id="fNote" rows="2" maxlength="400" placeholder="Su cosa vuoi lavorare? Cosa è cambiato?"></textarea>
+          </label>
+        </div>
+        <div class="save-actions">
+          <button class="btn primary" id="btnSave" type="button">Salva ruota</button>
+          <button class="btn" id="btnSaveNew" type="button" hidden>Salva come nuova</button>
+          <button class="btn danger" id="btnNew" type="button">Nuova ruota</button>
+        </div>
+        <p class="status-line" id="statusLine"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="history" aria-label="Storico delle ruote salvate">
+    <h2>Le tue ruote salvate</h2>
+    <p class="sub">Riaprile per aggiornarle, oppure confrontale con quella attuale per vedere i progressi.</p>
+    <div class="history-grid" id="historyGrid"></div>
+  </section>
+
+  <footer>Le ruote sono salvate sul tuo account e sincronizzate tra i tuoi dispositivi:
+          accedi ovunque per ritrovare storico e progressi. Nessun altro può vedere le tue valutazioni.</footer>
+</main>
+
+<div class="savebar">
+  <div class="savebar-inner">
+    <div class="media-box">
+      <div class="m" id="barMedia">Media 5,0</div>
+      <div class="s" id="barStatus">Nuova ruota</div>
+    </div>
+    <button class="btn primary" id="btnSaveBar" type="button">Salva ruota</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var AREAS = [
+    {name:"Missione Personale", color:"#f97316", lines:["Missione","Personale"]},
+    {name:"Salute Emotiva",     color:"#e11d2e", lines:["Salute","Emotiva"]},
+    {name:"Salute Fisica",      color:"#22b84b", lines:["Salute","Fisica"]},
+    {name:"Crescita Personale", color:"#0b84e6", lines:["Crescita","Personale"]},
+    {name:"Svago/Divertimento", color:"#e600b8", lines:["Svago /","Divertimento"]},
+    {name:"Famiglia",           color:"#26349b", lines:["Famiglia"]},
+    {name:"Vita Sociale",       color:"#8a1e42", lines:["Vita","Sociale"]},
+    {name:"Ambiente",           color:"#14804a", lines:["Ambiente"]},
+    {name:"Lavoro",             color:"#177e7a", lines:["Lavoro"]},
+    {name:"Carriera",           color:"#7c1de0", lines:["Carriera"]},
+    {name:"Finanza",            color:"#eab308", lines:["Finanza"]},
+    {name:"Risparmi",           color:"#f15b5b", lines:["Risparmi"]},
+    {name:"Investimenti",       color:"#123a6d", lines:["Investimenti"]},
+    {name:"Beni Materiali",     color:"#38a3e8", lines:["Beni","Materiali"]},
+    {name:"Contributo",         color:"#8e1a86", lines:["Contributo"]}
+  ];
+  /* Fattori da considerare per area, dal materiale del corso (testi approvati da Roberto il 15/12/2026) */
+  var AREA_INFO = [
+    "Considera: direzione e scopo nella tua vita; consapevolezza di valori, passioni e aspirazioni profonde; volontà di perseguire ciò che ti realizza; coraggio di seguire le tue aspirazioni nonostante sfide e incertezze.",
+    "Considera: qualità delle tue emozioni; consapevolezza di ciò che provi; capacità di incanalare le emozioni senza sopprimerle né lasciarti sopraffare; gestione di stress, sfide e conflitti; autostima e prospettiva ottimistica.",
+    "Considera: forma fisica; forza muscolare e flessibilità; peso corporeo; energia per le attività quotidiane; qualità di cibi e bevande che assumi.",
+    "Considera: volontà e impegno ad ampliare conoscenze, abilità e competenze; obiettivi personali e professionali significativi; esplorazione di nuove idee; scoperta di nuove passioni e interessi.",
+    "Considera: qualità del tempo dedicato ad attività piacevoli, ricreative e rilassanti; spazio per hobby e interessi che ti danno gioia; ciò che ti diverte, ti rilassa e ti rigenera.",
+    "Considera: rapporto con genitori, fratelli, partner e figli; comunicazione efficace e sostegno reciproco; affetto, comprensione e connessione; tempo di qualità, ascolto e gestione costruttiva dei conflitti.",
+    "Considera: relazioni e interazioni sociali; rete di amici e conoscenti; partecipazione ad attività, eventi e comunità che ti interessano; condivisione, sostegno, apprendimento e divertimento con gli altri.",
+    "Considera: come ti senti rispetto a colori, spazi e forme della tua casa; cosa ti fa provare l'ambiente di lavoro; sensazioni che ti trasmettono i luoghi dove fai sport e vivi le tue giornate.",
+    "Considera: quanto il lavoro è in linea con talenti e passioni; equilibrio tra vita professionale e altre aree; quanto ciò che fai è significativo e gratificante; sviluppo di competenze, obiettivi professionali e contributo alla società.",
+    "Considera: quanto stai crescendo professionalmente; competenze, conoscenze e abilità nel tuo campo; desiderio di progredire, assumere responsabilità e ruoli di leadership.",
+    "Considera: soddisfazione per stipendio, compenso o fatturato; capacità di pianificare il budget e decidere consapevolmente; stabilità e salute della situazione finanziaria e sicurezza economica.",
+    "Considera: soddisfazione per la somma messa in sicurezza; per quanto tempo potresti vivere senza guadagnare; protezione da imprevisti ed emergenze; risparmi per obiettivi come casa, istruzione dei figli o pensione.",
+    "Considera: quanto fai lavorare i tuoi soldi per te; ricerca e scelta di strumenti adatti a esigenze, livello di rischio e obiettivi finanziari (azioni, obbligazioni, fondi, immobili, materie prime...).",
+    "Considera: influenza di beni e proprietà materiali nella tua vita; valore che dai a casa, veicoli e oggetti di valore; soddisfazione dei bisogni di base e scelte consapevoli sull'accumulo oltre l'essenziale.",
+    "Considera: differenza positiva che fai nel mondo e nella tua comunità; consapevolezza dell'impatto delle tue azioni sugli altri; impegno per benessere altrui, volontariato, cause sociali o ambientali e condivisione di conoscenze e abilità."
+  ];
+  var N = AREAS.length, STEP = 360 / N;
+  var KEY_ENTRIES = "ruotaDellaVita.entries.v1";
+  var KEY_CURRENT = "ruotaDellaVita.current.v1";
+
+  function todayISO(){
+    var d = new Date();
+    function p(n){ return (n<10?"0":"")+n; }
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var p = iso.split("-");
+    if(p.length!==3) return iso;
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    return d.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"});
+  }
+  function fmtNum(x){ return x.toFixed(1).replace(".",","); }
+  function avg(scores){
+    var s=0; for(var i=0;i<scores.length;i++) s+=scores[i];
+    return s/scores.length;
+  }
+  function clampScore(v){ v=Math.round(+v||1); return Math.max(1,Math.min(10,v)); }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function defaultNames(){ return AREAS.map(function(a){return a.name;}); }
+  function defaultScores(){ return AREAS.map(function(){return 5;}); }
+  function defaultComments(){ return AREAS.map(function(){return "";}); }
+  function validComments(c){
+    if(!Array.isArray(c)) return defaultComments();
+    return AREAS.map(function(_,i){ return String(c[i]==null?"":c[i]).slice(0,500); });
+  }
+  function validScores(s){
+    if(!Array.isArray(s)||s.length!==N) return defaultScores();
+    return s.map(clampScore);
+  }
+  function validNames(n){
+    if(!Array.isArray(n)||n.length!==N) return defaultNames();
+    return n.map(function(v,i){ v=String(v||"").trim(); return v||AREAS[i].name; });
+  }
+
+  var storageOK = true;
+  function lsGet(key){
+    try{ var v = localStorage.getItem(key); return v?JSON.parse(v):null; }
+    catch(e){ storageOK=false; return null; }
+  }
+  function lsSet(key,val){
+    try{ localStorage.setItem(key,JSON.stringify(val)); return true; }
+    catch(e){ storageOK=false; return false; }
+  }
+
+  var entries = lsGet(KEY_ENTRIES);
+  if(!Array.isArray(entries)) entries = [];
+  entries = entries.filter(function(e){ return e && e.id; }).map(function(e){
+    return { id:String(e.id), title:String(e.title||"Ruota senza titolo"),
+      date:e.date||todayISO(), note:String(e.note||""),
+      names:validNames(e.names), scores:validScores(e.scores),
+      comments:validComments(e.comments),
+      updatedAt:e.updatedAt||0 };
+  });
+
+  var savedCurrent = lsGet(KEY_CURRENT);
+  var current;
+  if(savedCurrent && Array.isArray(savedCurrent.scores)){
+    current = { id:savedCurrent.id||null, title:String(savedCurrent.title||""),
+      date:savedCurrent.date||todayISO(), note:String(savedCurrent.note||""),
+      names:validNames(savedCurrent.names), scores:validScores(savedCurrent.scores),
+      comments:validComments(savedCurrent.comments) };
+    if(current.id && !entries.some(function(e){return e.id===current.id;})) current.id=null;
+  } else if(entries.length){
+    var latest = entries.slice().sort(function(a,b){return b.updatedAt-a.updatedAt;})[0];
+    current = { id:latest.id, title:latest.title, date:latest.date, note:latest.note,
+      names:latest.names.slice(), scores:latest.scores.slice(),
+      comments:latest.comments.slice() };
+  } else {
+    current = { id:null, title:"", date:todayISO(), note:"",
+      names:defaultNames(), scores:defaultScores(), comments:defaultComments() };
+  }
+
+  var selected = 0;
+  var commentOpen = AREAS.map(function(){return false;});
+  var compareId = null;
+  var dirty = false;
+
+  var wheelEl = document.getElementById("wheel");
+  var areasEl = document.getElementById("areas");
+  var insightsEl = document.getElementById("insights");
+  var historyEl = document.getElementById("historyGrid");
+  var toastEl = document.getElementById("toast");
+  var fTitle = document.getElementById("fTitle");
+  var fDate = document.getElementById("fDate");
+  var fNote = document.getElementById("fNote");
+  var btnSaveNew = document.getElementById("btnSaveNew");
+  var statusLine = document.getElementById("statusLine");
+  var barMedia = document.getElementById("barMedia");
+  var barStatus = document.getElementById("barStatus");
+  var compareBanner = document.getElementById("compareBanner");
+  var compareText = document.getElementById("compareText");
+  var editorEl = document.getElementById("editor");
+  var edDot = document.getElementById("edDot");
+  var edName = document.getElementById("edName");
+  var edDelta = document.getElementById("edDelta");
+  var edScore = document.getElementById("edScore");
+  var edSlider = document.getElementById("edSlider");
+  var edComment = document.getElementById("edComment");
+  var edCommentLabel = document.getElementById("edCommentLabel");
+  var edCompareComment = document.getElementById("edCompareComment");
+  var edInfoBtn = document.getElementById("edInfoBtn");
+  var edInfoPanel = document.getElementById("edInfoPanel");
+  var edInfoTitle = document.getElementById("edInfoTitle");
+  var edInfoText = document.getElementById("edInfoText");
+  var howtoBtn = document.getElementById("howtoBtn");
+  var howtoPanel = document.getElementById("howtoPanel");
+
+  var toastTimer = null;
+  function toast(msg, isError){
+    toastEl.textContent = msg;
+    toastEl.className = "toast show" + (isError?" error":"");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.className="toast"; }, 3600);
+  }
+
+  /* ---------- geometry ---------- */
+  var CX=280, CY=280, R_OUT=184, R_IN=46, RING=(R_OUT-R_IN)/10;
+  function polar(r,deg){
+    var a = deg*Math.PI/180;
+    return [CX + r*Math.cos(a), CY + r*Math.sin(a)];
+  }
+  function centerAngle(i){ return -90 - STEP/2 + i*STEP; }
+  function sectorPath(r0,r1,a0,a1){
+    var p1=polar(r1,a0), p2=polar(r1,a1), p3=polar(r0,a1), p4=polar(r0,a0);
+    var large = (a1-a0)>180?1:0;
+    return "M"+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+
+      " A"+r1+" "+r1+" 0 "+large+" 1 "+p2[0].toFixed(2)+" "+p2[1].toFixed(2)+
+      " L"+p3[0].toFixed(2)+" "+p3[1].toFixed(2)+
+      " A"+r0+" "+r0+" 0 "+large+" 0 "+p4[0].toFixed(2)+" "+p4[1].toFixed(2)+" Z";
+  }
+  function labelLines(i){
+    if(current.names[i]===AREAS[i].name) return AREAS[i].lines;
+    var words = current.names[i].split(/\s+/);
+    if(words.length<2) return [current.names[i]];
+    var mid = Math.ceil(words.length/2);
+    return [words.slice(0,mid).join(" "), words.slice(mid).join(" ")];
+  }
+
+  function compareEntry(){
+    if(!compareId) return null;
+    for(var i=0;i<entries.length;i++) if(entries[i].id===compareId) return entries[i];
+    return null;
+  }
+
+  function renderWheel(){
+    var cmp = compareEntry();
+    var out = [];
+    var i, lvl;
+    for(i=0;i<N;i++){
+      var a0 = centerAngle(i)-STEP/2+0.7, a1 = centerAngle(i)+STEP/2-0.7;
+      for(lvl=1;lvl<=10;lvl++){
+        var r0 = R_IN+(lvl-1)*RING, r1 = R_IN+lvl*RING;
+        var filled = lvl<=current.scores[i];
+        out.push('<path class="cell" data-area="'+i+'" data-level="'+lvl+'" d="'+
+          sectorPath(r0,r1,a0,a1)+'" fill="'+(filled?AREAS[i].color:"var(--track)")+
+          '" stroke="var(--surface)" stroke-width="1.4"><title>'+
+          esc(current.names[i])+": "+lvl+"</title></path>");
+      }
+    }
+    /* level numbers on the Lavoro slice (index 8), like the course slide */
+    for(lvl=1;lvl<=10;lvl++){
+      var rm = R_IN+(lvl-0.5)*RING;
+      var pt = polar(rm, centerAngle(8));
+      var on = lvl<=current.scores[8];
+      out.push('<text class="lvl" x="'+pt[0].toFixed(1)+'" y="'+(pt[1]+3).toFixed(1)+
+        '" text-anchor="middle" fill="'+(on?"#ffffff":"var(--muted)")+'">'+lvl+"</text>");
+    }
+    /* radial labels inside the slices (phone: no labels outside the wheel) */
+    out.push('<g pointer-events="none">');
+    for(i=0;i<N;i++){
+      var ang=centerAngle(i), lp2=polar(128,ang);
+      var rot=(Math.cos(ang*Math.PI/180)<0)?ang+180:ang;
+      var nm=current.names[i]||AREAS[i].name;
+      var fs=nm.length>18?9:(nm.length>15?9.8:10.8);
+      out.push('<text class="radial-lbl" x="'+lp2[0].toFixed(1)+'" y="'+lp2[1].toFixed(1)+
+        '" text-anchor="middle" dominant-baseline="middle" style="font-size:'+fs+'px" transform="rotate('+
+        rot.toFixed(1)+" "+lp2[0].toFixed(1)+" "+lp2[1].toFixed(1)+')">'+esc(nm)+"</text>");
+    }
+    out.push("</g>");
+    /* compare overlay */
+    if(cmp){
+      var pts = [];
+      for(i=0;i<N;i++){
+        var p = polar(R_IN+cmp.scores[i]*RING, centerAngle(i));
+        pts.push(p[0].toFixed(1)+","+p[1].toFixed(1));
+      }
+      out.push('<polygon points="'+pts.join(" ")+'" fill="rgba(22,33,45,.10)" '+
+        'stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="6 4" pointer-events="none"/>');
+      for(i=0;i<N;i++){
+        var q = polar(R_IN+cmp.scores[i]*RING, centerAngle(i));
+        out.push('<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+
+          '" r="3.6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>');
+      }
+    }
+    /* selected outline */
+    if(selected>=0){
+      var sa0 = centerAngle(selected)-STEP/2+0.4, sa1 = centerAngle(selected)+STEP/2-0.4;
+      out.push('<path d="'+sectorPath(R_IN,R_OUT,sa0,sa1)+'" fill="none" stroke="var(--ink)" '+
+        'stroke-width="2.6" pointer-events="none"/>');
+    }
+    /* labels (shown on wider screens via viewBox switch) */
+    out.push('<g id="wheelLabels">');
+    for(i=0;i<N;i++){
+      var ang = centerAngle(i);
+      var lp = polar(R_OUT+20, ang);
+      var cos = Math.cos(ang*Math.PI/180);
+      var anchor = cos>0.35 ? "start" : (cos<-0.35 ? "end" : "middle");
+      var lines = labelLines(i);
+      var y0 = lp[1] - (lines.length-1)*8 + 4;
+      var tspans = lines.map(function(t,k){
+        return '<tspan x="'+lp[0].toFixed(1)+'" y="'+(y0+k*16).toFixed(1)+'">'+esc(t)+"</tspan>";
+      }).join("");
+      out.push('<text class="lbl" text-anchor="'+anchor+'">'+tspans+"</text>");
+    }
+    out.push("</g>");
+    /* center */
+    out.push('<circle cx="'+CX+'" cy="'+CY+'" r="'+(R_IN-3)+'" fill="var(--surface)" '+
+      'stroke="var(--line)" stroke-width="1.5" pointer-events="none"/>');
+    out.push('<text class="center-media" x="'+CX+'" y="'+(CY+(cmp?2:8))+
+      '" text-anchor="middle" pointer-events="none">'+fmtNum(avg(current.scores))+"</text>");
+    out.push('<text class="center-cap" x="'+CX+'" y="'+(CY+(cmp?20:26))+
+      '" text-anchor="middle" pointer-events="none">MEDIA</text>');
+    if(cmp){
+      out.push('<text class="center-vs" x="'+CX+'" y="'+(CY+38)+
+        '" text-anchor="middle" pointer-events="none">vs '+fmtNum(avg(cmp.scores))+"</text>");
+    }
+    wheelEl.innerHTML = out.join("");
+    applyWheelViewBox();
+  }
+
+  var wideMQ = window.matchMedia("(min-width:700px)");
+  function applyWheelViewBox(){
+    wheelEl.setAttribute("viewBox", wideMQ.matches ? "-20 48 600 468" : "92 92 376 376");
+    var g = document.getElementById("wheelLabels");
+    if(g) g.style.display = wideMQ.matches ? "" : "none";
+  }
+  if(wideMQ.addEventListener) wideMQ.addEventListener("change", applyWheelViewBox);
+
+  function miniWheel(entry){
+    var c=50, rIn=15, rOut=47, ring=(rOut-rIn)/10, out=[];
+    function pol(r,deg){ var a=deg*Math.PI/180; return [c+r*Math.cos(a), c+r*Math.sin(a)]; }
+    for(var i=0;i<N;i++){
+      var a0=centerAngle(i)-STEP/2+1, a1=centerAngle(i)+STEP/2-1;
+      function sec(r0,r1){
+        var p1=pol(r1,a0),p2=pol(r1,a1),p3=pol(r0,a1),p4=pol(r0,a0);
+        return "M"+p1[0].toFixed(1)+" "+p1[1].toFixed(1)+" A"+r1+" "+r1+" 0 0 1 "+
+          p2[0].toFixed(1)+" "+p2[1].toFixed(1)+" L"+p3[0].toFixed(1)+" "+p3[1].toFixed(1)+
+          " A"+r0+" "+r0+" 0 0 0 "+p4[0].toFixed(1)+" "+p4[1].toFixed(1)+" Z";
+      }
+      out.push('<path d="'+sec(rIn,rOut)+'" fill="var(--track)"/>');
+      out.push('<path d="'+sec(rIn,rIn+entry.scores[i]*ring)+'" fill="'+AREAS[i].color+'"/>');
+    }
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">'+out.join("")+"</svg>";
+  }
+
+  /* ---------- area rows ---------- */
+  var rows = [];
+  function textOn(hex){
+    var r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+    return (0.299*r+0.587*g+0.114*b) > 165 ? "#16212d" : "#ffffff";
+  }
+  function buildRows(){
+    areasEl.innerHTML = "";
+    rows = AREAS.map(function(area,i){
+      var row = document.createElement("div");
+      row.className = "row";
+      row.style.setProperty("--c", area.color);
+      row.innerHTML =
+        '<div class="row-top"><span class="dot"></span>'+
+        '<input class="name-input" type="text" maxlength="28" aria-label="Nome area '+(i+1)+'">'+
+        '<button class="info-btn row-info-btn" type="button" aria-expanded="false" aria-label="Fattori da considerare per '+esc(area.name)+'">i</button>'+
+        '<span class="delta"></span>'+
+        '<span class="score-badge" style="color:'+textOn(area.color)+'"></span></div>'+
+        '<div class="info-panel row-info-panel" role="region" aria-label="Fattori da considerare"><h3></h3><p></p></div>'+
+        '<div class="row-controls">'+
+        '<button class="step" type="button" data-step="-1" aria-label="Diminuisci">−</button>'+
+        '<input type="range" min="1" max="10" step="1">'+
+        '<button class="step" type="button" data-step="1" aria-label="Aumenta">+</button></div>'+
+        '<div class="row-comment" hidden><textarea class="comment-input" rows="2" maxlength="500"'+
+        ' placeholder="Perché questo voto? Cosa vuoi migliorare?"></textarea></div>'+
+        '<button class="add-comment" type="button">+ Aggiungi commento</button>';
+      areasEl.appendChild(row);
+      var nameInput = row.querySelector(".name-input");
+      var slider = row.querySelector("input[type=range]");
+      var badge = row.querySelector(".score-badge");
+      var delta = row.querySelector(".delta");
+      var commentWrap = row.querySelector(".row-comment");
+      var commentInput = row.querySelector(".row-comment .comment-input");
+      var addCommentBtn = row.querySelector(".add-comment");
+      var rowInfoBtn = row.querySelector(".row-info-btn");
+      var rowInfoPanel = row.querySelector(".row-info-panel");
+      rowInfoPanel.querySelector("h3").textContent = "Cosa considerare: " + area.name;
+      rowInfoPanel.querySelector("p").textContent = AREA_INFO[i] || "";
+      rowInfoBtn.addEventListener("click", function(){
+        var open = rowInfoPanel.classList.toggle("on");
+        rowInfoBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      nameInput.value = current.names[i];
+      slider.setAttribute("aria-label", "Punteggio "+current.names[i]);
+      nameInput.addEventListener("focus", function(){ select(i,false); });
+      nameInput.addEventListener("input", function(){
+        current.names[i] = nameInput.value;
+        slider.setAttribute("aria-label","Punteggio "+(nameInput.value||AREAS[i].name));
+        commentInput.setAttribute("aria-label","Commento su "+(nameInput.value||AREAS[i].name));
+        markDirty(); renderWheel(); renderInsights(); updateEditor();
+      });
+      nameInput.addEventListener("blur", function(){
+        if(!nameInput.value.trim()){
+          current.names[i] = AREAS[i].name;
+          nameInput.value = AREAS[i].name;
+          renderWheel(); renderInsights(); persistCurrent();
+        }
+      });
+      slider.addEventListener("input", function(){ setScore(i, +slider.value); });
+      slider.addEventListener("focus", function(){ select(i,false); });
+      row.querySelectorAll(".step").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          setScore(i, current.scores[i] + (+btn.getAttribute("data-step")));
+        });
+      });
+      commentInput.setAttribute("aria-label","Commento su "+current.names[i]);
+      commentInput.addEventListener("focus", function(){ select(i,false); });
+      commentInput.addEventListener("input", function(){
+        current.comments[i] = commentInput.value;
+        markDirty(); updateEditor(); renderStatus();
+      });
+      commentInput.addEventListener("blur", function(){
+        if(!commentInput.value.trim()){ commentOpen[i]=false; updateRows(); }
+      });
+      addCommentBtn.addEventListener("click", function(){
+        commentOpen[i] = true;
+        select(i,false);
+        updateRows();
+        commentInput.focus();
+      });
+      row.addEventListener("pointerdown", function(){ select(i,false); });
+      return {row:row, nameInput:nameInput, slider:slider, badge:badge, delta:delta,
+        commentWrap:commentWrap, commentInput:commentInput, addCommentBtn:addCommentBtn};
+    });
+  }
+  function updateRows(){
+    var cmp = compareEntry();
+    rows.forEach(function(r,i){
+      r.row.classList.toggle("selected", i===selected);
+      if(document.activeElement!==r.nameInput) r.nameInput.value = current.names[i];
+      r.slider.value = current.scores[i];
+      r.badge.textContent = current.scores[i];
+      var hasComment = !!(current.comments[i] && current.comments[i].trim());
+      var showComment = hasComment || commentOpen[i];
+      r.commentWrap.hidden = !showComment;
+      r.addCommentBtn.hidden = showComment;
+      if(document.activeElement!==r.commentInput) r.commentInput.value = current.comments[i]||"";
+      if(cmp){
+        var d = current.scores[i]-cmp.scores[i];
+        r.delta.className = "delta on"+(d>0?" up":d<0?" down":"");
+        r.delta.textContent = d>0?("+"+d):String(d);
+      } else {
+        r.delta.className = "delta";
+        r.delta.textContent = "";
+      }
+    });
+    updateEditor();
+  }
+  function updateEditor(){
+    var i = selected<0 ? 0 : selected;
+    editorEl.style.setProperty("--c", AREAS[i].color);
+    edDot.style.background = AREAS[i].color;
+    edName.textContent = current.names[i] || AREAS[i].name;
+    edInfoBtn.setAttribute("aria-label","Fattori da considerare per "+(current.names[i]||AREAS[i].name));
+    edInfoTitle.textContent = "Cosa considerare: " + (current.names[i] || AREAS[i].name);
+    edInfoText.textContent = AREA_INFO[i] || "";
+    edScore.textContent = current.scores[i];
+    edScore.style.background = AREAS[i].color;
+    edScore.style.color = textOn(AREAS[i].color);
+    if(document.activeElement!==edSlider) edSlider.value = current.scores[i];
+    edSlider.setAttribute("aria-label","Punteggio "+(current.names[i]||AREAS[i].name));
+    edCommentLabel.textContent = "Commento su " + (current.names[i] || AREAS[i].name);
+    if(document.activeElement!==edComment) edComment.value = current.comments[i]||"";
+    var cmp = compareEntry();
+    if(cmp){
+      var d = current.scores[i]-cmp.scores[i];
+      edDelta.className = "delta on"+(d>0?" up":d<0?" down":"");
+      edDelta.textContent = d>0?("+"+d):String(d);
+      var cmpComment = (cmp.comments && cmp.comments[i] || "").trim();
+      if(cmpComment){
+        edCompareComment.className = "compare-comment on";
+        edCompareComment.innerHTML = "In «"+esc(cmp.title)+"» ("+cmp.scores[i]+"/10): "+esc(cmpComment);
+      } else {
+        edCompareComment.className = "compare-comment";
+        edCompareComment.textContent = "";
+      }
+    } else {
+      edDelta.className = "delta";
+      edDelta.textContent = "";
+      edCompareComment.className = "compare-comment";
+      edCompareComment.textContent = "";
+    }
+  }
+  function select(i, rerender){
+    if(selected===i && !rerender){ updateRows(); return; }
+    selected = i;
+    renderWheel(); updateRows();
+  }
+  function setScore(i,v){
+    selected = i;
+    current.scores[i] = clampScore(v);
+    markDirty();
+    renderWheel(); updateRows(); renderInsights(); renderStatus();
+  }
+
+  /* ---------- insights / status ---------- */
+  function renderInsights(){
+    var maxI=0, minI=0;
+    current.scores.forEach(function(s,i){
+      if(s>current.scores[maxI]) maxI=i;
+      if(s<current.scores[minI]) minI=i;
+    });
+    if(current.scores[maxI]===current.scores[minI]){
+      insightsEl.innerHTML = '<span class="chip"><span>Tutte le aree a '+
+        current.scores[maxI]+'</span> Tocca uno spicchio per iniziare la valutazione</span>';
+      return;
+    }
+    insightsEl.innerHTML =
+      '<span class="chip"><span>Punto di forza</span><span class="dot" style="background:'+
+        AREAS[maxI].color+'"></span>'+esc(current.names[maxI])+" · "+current.scores[maxI]+"</span>"+
+      '<span class="chip"><span>Da curare</span><span class="dot" style="background:'+
+        AREAS[minI].color+'"></span>'+esc(current.names[minI])+" · "+current.scores[minI]+"</span>";
+  }
+  function renderStatus(){
+    var m = avg(current.scores);
+    barMedia.textContent = "Media " + fmtNum(m);
+    var cmp = compareEntry();
+    if(cmp){
+      var d = m - avg(cmp.scores);
+      compareBanner.classList.add("on");
+      compareText.innerHTML = "Confronto con <b>«"+esc(cmp.title)+"»</b> del "+esc(fmtDate(cmp.date))+
+        " (linea tratteggiata): media "+fmtNum(avg(cmp.scores))+" → <b>"+fmtNum(m)+"</b> ("+
+        (d>0?"+":"")+fmtNum(d)+").";
+    } else {
+      compareBanner.classList.remove("on");
+    }
+    if(current.id){
+      barStatus.textContent = (dirty?"Modifiche da salvare · ":"") + (current.title||"Ruota salvata");
+      statusLine.textContent = dirty
+        ? "Hai modifiche non salvate: tocca «Salva ruota» per aggiornare «"+(current.title||"questa ruota")+"»."
+        : "Stai vedendo una ruota già salvata: «Salva ruota» la aggiorna, «Salva come nuova» ne crea una copia.";
+      btnSaveNew.hidden = false;
+    } else {
+      barStatus.textContent = dirty ? "Nuova ruota · da salvare" : "Nuova ruota";
+      statusLine.textContent = "Questa ruota non è ancora nello storico: tocca «Salva ruota» per conservarla sul tuo account.";
+      btnSaveNew.hidden = true;
+    }
+    if(!storageOK){
+      statusLine.textContent = "Attenzione: il salvataggio non è disponibile in questo browser (modalità privata?): le modifiche potrebbero non restare memorizzate.";
+    }
+  }
+
+  /* ---------- persistence ---------- */
+  var persistTimer = null;
+  function persistCurrent(){
+    lsSet(KEY_CURRENT, current);
+  }
+  function markDirty(){
+    dirty = true;
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(persistCurrent, 250);
+  }
+  function persistEntries(){ return lsSet(KEY_ENTRIES, entries); }
+
+  function syncFieldsFromCurrent(){
+    fTitle.value = current.title;
+    fDate.value = current.date || todayISO();
+    fNote.value = current.note;
+  }
+  function readFields(){
+    current.title = fTitle.value.trim();
+    current.date = fDate.value || todayISO();
+    current.note = fNote.value.trim();
+    current.names = current.names.map(function(n,i){ return n.trim()||AREAS[i].name; });
+  }
+  [fTitle,fDate,fNote].forEach(function(el){
+    el.addEventListener("input", function(){ readFields(); markDirty(); renderStatus(); });
+  });
+
+  function doSave(asNew){
+    readFields();
+    if(!current.title) current.title = "Ruota del " + fmtDate(current.date);
+    fTitle.value = current.title;
+    var snapshot = {
+      id: (!asNew && current.id) ? current.id : ("r"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),
+      title: current.title, date: current.date, note: current.note,
+      names: current.names.slice(), scores: current.scores.slice(),
+      comments: current.comments.slice(),
+      updatedAt: Date.now()
+    };
+    var idx = -1;
+    entries.forEach(function(e,i){ if(e.id===snapshot.id) idx=i; });
+    if(idx>=0) entries[idx]=snapshot; else entries.push(snapshot);
+    if(!persistEntries()){
+      toast("Salvataggio non riuscito: riprova tra un momento.", true);
+      return;
+    }
+    current.id = snapshot.id;
+    dirty = false;
+    persistCurrent();
+    renderHistory(); renderStatus(); updateRows();
+    toast("Ruota salvata ✓ Media " + fmtNum(avg(current.scores)));
+  }
+  document.getElementById("btnSave").addEventListener("click", function(){ doSave(false); });
+  document.getElementById("btnSaveBar").addEventListener("click", function(){ doSave(false); });
+  btnSaveNew.addEventListener("click", function(){ doSave(true); });
+
+  var newBtn = document.getElementById("btnNew");
+  var newConfirmTimer = null;
+  newBtn.addEventListener("click", function(){
+    if(newBtn.dataset.confirming){
+      clearTimeout(newConfirmTimer);
+      newBtn.dataset.confirming = "";
+      newBtn.textContent = "Nuova ruota";
+      newBtn.classList.remove("confirming");
+      current = { id:null, title:"", date:todayISO(), note:"",
+        names:current.names.slice(), scores:defaultScores(), comments:defaultComments() };
+      commentOpen = AREAS.map(function(){return false;});
+      selected = 0; dirty = false;
+      syncFieldsFromCurrent(); persistCurrent();
+      renderWheel(); updateRows(); renderInsights(); renderStatus();
+      window.scrollTo({top:0, behavior:"smooth"});
+      toast("Nuova ruota pronta: imposta i punteggi e salvala.");
+    } else {
+      newBtn.dataset.confirming = "1";
+      newBtn.textContent = "Confermi? Punteggi azzerati";
+      newBtn.classList.add("confirming");
+      newConfirmTimer = setTimeout(function(){
+        newBtn.dataset.confirming=""; newBtn.textContent="Nuova ruota";
+        newBtn.classList.remove("confirming");
+      }, 3500);
+    }
+  });
+
+  document.getElementById("closeCompare").addEventListener("click", function(){
+    compareId = null;
+    renderWheel(); updateRows(); renderStatus(); renderHistory();
+  });
+
+  /* ---------- selected-area editor (phone-first control) ---------- */
+  edSlider.addEventListener("input", function(){ setScore(selected<0?0:selected, +edSlider.value); });
+  edComment.addEventListener("input", function(){
+    var i = selected<0?0:selected;
+    current.comments[i] = edComment.value;
+    markDirty(); updateRows(); renderStatus();
+  });
+  document.getElementById("edMinus").addEventListener("click", function(){
+    var i=selected<0?0:selected; setScore(i, current.scores[i]-1);
+  });
+  document.getElementById("edPlus").addEventListener("click", function(){
+    var i=selected<0?0:selected; setScore(i, current.scores[i]+1);
+  });
+  document.getElementById("edPrev").addEventListener("click", function(){
+    select(((selected<0?0:selected)+N-1)%N, true);
+  });
+  document.getElementById("edNext").addEventListener("click", function(){
+    select(((selected<0?0:selected)+1)%N, true);
+  });
+  edInfoBtn.addEventListener("click", function(){
+    var open = edInfoPanel.classList.toggle("on");
+    edInfoBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  howtoBtn.addEventListener("click", function(){
+    var open = howtoPanel.classList.toggle("on");
+    howtoBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  /* ---------- wheel tapping / dragging ---------- */
+  var painting = false;
+  function cellFromEvent(e){
+    var t = document.elementFromPoint(e.clientX, e.clientY);
+    if(t && t.classList && t.classList.contains("cell")) return t;
+    return null;
+  }
+  wheelEl.addEventListener("pointerdown", function(e){
+    var cell = cellFromEvent(e);
+    if(cell){
+      painting = true;
+      setScore(+cell.getAttribute("data-area"), +cell.getAttribute("data-level"));
+    }
+  });
+  wheelEl.addEventListener("pointermove", function(e){
+    if(!painting) return;
+    var cell = cellFromEvent(e);
+    if(cell){
+      var i = +cell.getAttribute("data-area"), lvl = +cell.getAttribute("data-level");
+      if(current.scores[i]!==lvl || selected!==i) setScore(i,lvl);
+    }
+  });
+  window.addEventListener("pointerup", function(){ painting=false; });
+  window.addEventListener("pointercancel", function(){ painting=false; });
+
+  /* ---------- history ---------- */
+  function entryCommentsHtml(entry){
+    var items = [];
+    (entry.comments||[]).forEach(function(c,i){
+      if(c && c.trim()){
+        items.push('<li><span class="dot" style="background:'+AREAS[i].color+'"></span>'+
+          '<span class="ec-body"><b>'+esc(entry.names[i])+" · "+entry.scores[i]+"/10</b> — "+
+          esc(c.trim())+"</span></li>");
+      }
+    });
+    return items.length ? '<ul class="entry-comments">'+items.join("")+"</ul>" : "";
+  }
+  function renderHistory(){
+    if(!entries.length){
+      historyEl.innerHTML = '<div class="card empty" style="grid-column:1/-1">'+
+        "<b>Nessuna ruota salvata ancora.</b><br>Compila i punteggi e tocca «Salva ruota»: "+
+        "la ritroverai qui nel tuo account, da qualsiasi dispositivo, per confrontarla con le prossime.</div>";
+      return;
+    }
+    var sorted = entries.slice().sort(function(a,b){
+      if(a.date!==b.date) return a.date<b.date?1:-1;
+      return b.updatedAt-a.updatedAt;
+    });
+    historyEl.innerHTML = "";
+    sorted.forEach(function(entry){
+      var card = document.createElement("article");
+      card.className = "card entry";
+      var isCompare = compareId===entry.id;
+      var isCurrent = current.id===entry.id;
+      card.innerHTML =
+        '<div class="thumb">'+miniWheel(entry)+"</div>"+
+        '<div class="entry-body"><h3>'+esc(entry.title)+"</h3>"+
+        '<p class="entry-meta">'+esc(fmtDate(entry.date))+" · Media <b>"+
+          fmtNum(avg(entry.scores))+"</b>"+(isCurrent?" · aperta ora":"")+"</p>"+
+        (entry.note?'<p class="entry-note">'+esc(entry.note)+"</p>":"")+
+        entryCommentsHtml(entry)+
+        '<div class="entry-actions">'+
+          '<button class="btn" type="button" data-act="open">Apri</button>'+
+          '<button class="btn'+(isCompare?" active":"")+'" type="button" data-act="compare">'+
+            (isCompare?"Confronto attivo":"Confronta")+"</button>"+
+          '<button class="btn danger" type="button" data-act="delete">Elimina</button>'+
+        "</div></div>";
+      card.querySelector('[data-act="open"]').addEventListener("click", function(){
+        current = { id:entry.id, title:entry.title, date:entry.date, note:entry.note,
+          names:entry.names.slice(), scores:entry.scores.slice(),
+          comments:validComments(entry.comments) };
+        commentOpen = AREAS.map(function(){return false;});
+        dirty = false; selected = 0;
+        syncFieldsFromCurrent(); persistCurrent();
+        buildRows(); renderWheel(); updateRows(); renderInsights(); renderStatus(); renderHistory();
+        window.scrollTo({top:0, behavior:"smooth"});
+        toast("Ruota aperta: «"+entry.title+"»");
+      });
+      card.querySelector('[data-act="compare"]').addEventListener("click", function(){
+        compareId = isCompare ? null : entry.id;
+        renderWheel(); updateRows(); renderStatus(); renderHistory();
+        if(compareId) window.scrollTo({top:0, behavior:"smooth"});
+      });
+      var delBtn = card.querySelector('[data-act="delete"]');
+      delBtn.addEventListener("click", function(){
+        if(delBtn.dataset.confirming){
+          entries = entries.filter(function(e){ return e.id!==entry.id; });
+          if(current.id===entry.id){ current.id=null; persistCurrent(); }
+          if(compareId===entry.id) compareId=null;
+          persistEntries();
+          renderWheel(); updateRows(); renderStatus(); renderHistory();
+          toast("Ruota eliminata: «"+entry.title+"»");
+        } else {
+          delBtn.dataset.confirming="1";
+          delBtn.textContent="Confermi eliminazione?";
+          delBtn.classList.add("confirming");
+          setTimeout(function(){
+            delBtn.dataset.confirming=""; delBtn.textContent="Elimina";
+            delBtn.classList.remove("confirming");
+          }, 3500);
+        }
+      });
+      historyEl.appendChild(card);
+    });
+  }
+
+  /* ---------- init ---------- */
+  syncFieldsFromCurrent();
+  buildRows();
+  renderWheel();
+  updateRows();
+  renderInsights();
+  renderStatus();
+  renderHistory();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var SUPABASE_URL="https://qviwtewqjfwcuuoebtmv.supabase.co", SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2aXd0ZXdxamZ3Y3V1b2VidG12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyODkwODcsImV4cCI6MjExMjg2NTA4N30.S073VEv4X2u3o3yiKmjHpirtLfNIcSLARVGeW5pUL2M";
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+var KEY_ENTRIES="ruotaDellaVita.entries.v1", KEY_CURRENT="ruotaDellaVita.current.v1";
+var user=null, pushTimer=null, pulling=false;
+var bar=document.createElement('div');
+bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#111827;color:#fff;padding:10px 12px;font:14px system-ui;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;box-sizing:border-box';
+bar.innerHTML='<span id="authMsg">Accedi per sincronizzare la tua ruota su ogni dispositivo</span>'+
+'<input id="authEmail" type="email" placeholder="Email" style="padding:10px;border-radius:8px;border:0;flex:1 1 140px;min-width:0;font-size:16px">'+
+'<input id="authPass" type="password" placeholder="Password" style="padding:10px;border-radius:8px;border:0;flex:1 1 120px;min-width:0;font-size:16px">'+
+'<button id="authLogin" style="padding:8px 14px;border-radius:8px;border:0;background:#14b8a6;color:#fff;font-weight:700">Accedi</button>'+
+'<button id="authSignup" style="padding:8px 14px;border-radius:8px;border:0;background:#374151;color:#fff">Registrati</button>'+
+'<button id="authReset" style="padding:8px 14px;border-radius:8px;border:0;background:transparent;color:#9ca3af">Password dimenticata</button>'+
+'<button id="authLogout" style="display:none;padding:8px 14px;border-radius:8px;border:0;background:#374151;color:#fff">Esci</button>'+
+'<button id="authToggle" type="button" aria-expanded="true" style="padding:8px 12px;border-radius:999px;border:1px solid #4b5563;background:transparent;color:#e5e7eb;font-weight:700">Nascondi</button>';
+document.body.appendChild(bar);
+var authOpen=true;
+try{authOpen=localStorage.getItem('ruotaDellaVita.authBarOpen.v1')!=='0';}catch(e){}
+function applyBar(){
+ var logged=!!user;
+ ['authEmail','authPass','authLogin','authSignup','authReset'].forEach(function(id){document.getElementById(id).style.display=(authOpen&&!logged)?'':'none';});
+ document.getElementById('authLogout').style.display=(authOpen&&logged)?'':'none';
+ var t=document.getElementById('authToggle');
+ t.textContent=authOpen?'Nascondi':(logged?'Account':'Accedi / Registrati');
+ t.setAttribute('aria-expanded',authOpen?'true':'false');
+ bar.style.padding=authOpen?'10px 12px':'6px 12px';
+ requestAnimationFrame(function(){document.body.style.paddingTop=(bar.offsetHeight+6)+'px';});
+}
+document.getElementById('authToggle').onclick=function(){
+ authOpen=!authOpen;
+ try{localStorage.setItem('ruotaDellaVita.authBarOpen.v1',authOpen?'1':'0');}catch(e){}
+ applyBar();
+};
+function msg(t){document.getElementById('authMsg').textContent=t;}
+function creds(){return{email:document.getElementById('authEmail').value.trim(),password:document.getElementById('authPass').value};}
+async function pull(){
+ if(!user)return; pulling=true;
+ var r=await sb.from('user_wheels').select('entries,current').eq('user_id',user.id).maybeSingle();
+ if(r.data){ if(r.data.entries)localStorage.setItem(KEY_ENTRIES,JSON.stringify(r.data.entries));
+   if(r.data.current)localStorage.setItem(KEY_CURRENT,JSON.stringify(r.data.current)); location.reload(); }
+ pulling=false;
+}
+async function push(){
+ if(!user||pulling)return;
+ var entries=null,current=null;
+ try{entries=JSON.parse(localStorage.getItem(KEY_ENTRIES)||'null');}catch(e){}
+ try{current=JSON.parse(localStorage.getItem(KEY_CURRENT)||'null');}catch(e){}
+ await sb.from('user_wheels').upsert({user_id:user.id,entries:entries,current:current,updated_at:new Date().toISOString()});
+}
+var origSet=localStorage.setItem.bind(localStorage);
+localStorage.setItem=function(k,v){origSet(k,v); if(user&&(k===KEY_ENTRIES||k===KEY_CURRENT)){clearTimeout(pushTimer);pushTimer=setTimeout(push,800);}};
+function render(){
+ var logged=!!user;
+ msg(logged?('Sincronizzato come '+user.email):(authOpen?'Accedi per sincronizzare la tua ruota su ogni dispositivo':'Account non collegato'));
+ applyBar();
+}
+document.getElementById('authLogin').onclick=async function(){var c=creds();var r=await sb.auth.signInWithPassword(c); if(r.error)msg(r.error.message);};
+document.getElementById('authSignup').onclick=async function(){var c=creds();var r=await sb.auth.signUp(c); msg(r.error?r.error.message:'Registrazione fatta: controlla la email per confermare, poi accedi.');};
+document.getElementById('authReset').onclick=async function(){var c=creds();if(!c.email){msg('Scrivi prima la tua email');return;}var r=await sb.auth.resetPasswordForEmail(c.email);msg(r.error?r.error.message:'Email di recupero inviata');};
+document.getElementById('authLogout').onclick=async function(){await sb.auth.signOut();};
+sb.auth.onAuthStateChange(function(ev,session){var was=user;user=session?session.user:null;render();if(user&&!was&&ev!=='INITIAL_SESSION')pull();});
+sb.auth.getSession().then(function(r){user=r.data.session?r.data.session.user:null;render();if(user)pull();});
+})();
+</script>
+<script>
+(function(){
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+  var deferred=null, btn=document.getElementById('installBtn'), panel=document.getElementById('installPanel'), txt=document.getElementById('installText');
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(standalone&&btn){btn.style.display='none';}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+  window.addEventListener('appinstalled',function(){deferred=null;if(btn)btn.style.display='none';if(panel)panel.classList.remove('on');});
+  if(btn)btn.addEventListener('click',async function(){
+    if(deferred){deferred.prompt();try{await deferred.userChoice;}catch(e){}deferred=null;return;}
+    var open=panel.classList.toggle('on');btn.setAttribute('aria-expanded',open?'true':'false');
+  });
+})();
+</script>
+</body>
+</html>
